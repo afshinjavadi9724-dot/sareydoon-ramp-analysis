@@ -11,7 +11,7 @@ const chartSets = {
   'compare-s':[{key:'ga'},{key:'gd',color:'design',dash:true}],
   'compare-w':[{key:'wa'},{key:'wd',color:'design',dash:true}]
 };
-const state = {view:'profile',step:5,sample:true,name:'برداشت نمونه',candidates:[],design:[],axis:null,edges:null,profile:[],width:[],compare:[],summaries:{},active:{profile:-1,width:-1,compare:-1},camera:{profile:Charts.camera(),width:Charts.camera()}};
+const state = {view:'profile',step:5,sample:true,name:'برداشت نمونه',candidates:[],design:[],designEdgeOptions:[],designHover:-1,axis:null,edges:null,profile:[],width:[],compare:[],summaries:{},active:{profile:-1,width:-1,compare:-1},camera:{profile:Charts.camera(),width:Charts.camera(),design:Charts.camera()}};
 const columns = {
   profile:['ایستگاه (m)','X','Y','Z (m)','اختلاف ارتفاع (m)','شیب (%)','شیب 10 متری (%)'],
   width:['ایستگاه (m)','عرض (m)','X چپ','Y چپ','Z چپ','X راست','Y راست','Z راست'],
@@ -25,7 +25,7 @@ const getters = {
 const digits={profile:[2,3,3,3,3,2,2],width:[2,2,3,3,3,3,3,3],compare:[2,3,3,3,2,2,2,2,2,2,2]};
 const bookmarks = {};
 const pinnedStation = {profile:-1,width:-1};
-let noticeTimer, surveyLoad=0, designLoad=0;
+let noticeTimer, surveyLoad=0, designLoad=0, designMapItems=[];
 
 function note(id,text,ok=false){const node=$(id);node.textContent=text||'';node.hidden=!text;if(id==='notice')node.classList.toggle('ok',ok);}
 function notify(text,ok=false){clearTimeout(noticeTimer);note('notice',text,ok);if(ok) noticeTimer=setTimeout(()=>note('notice',''),4500);}
@@ -40,8 +40,14 @@ function fillSelect(id,candidates,selected,empty){
 function autoEdges(design=false) {
  const axis=choice(design?'design-axis':'axis'), list=design?state.design:state.candidates, c=list[axis], C=c?Survey.line(c.points,!design&&$('reverse').checked):null;
  const [a,b]=C?Survey.chooseEdges(C,list,axis):[-1,-1];
- fillSelect(design?'design-edge-a':'edge-a',list,a,design?'بدون لبه (عرض ثابت طرح)':'لبه‌ای انتخاب نشده');
- fillSelect(design?'design-edge-b':'edge-b',list,b,'بدون لبهٔ دوم');
+ if(!design){fillSelect('edge-a',list,a,'لبه‌ای انتخاب نشده');fillSelect('edge-b',list,b,'بدون لبهٔ دوم');return;}
+ const options=[];
+ if(a>=0&&b>=0)options.push({label:`لبه‌های شناسایی‌شده: ${list[a].label} + ${list[b].label}`,points:[...list[a].points,...list[b].points]});
+ else if(a>=0)options.push({label:`مجموعهٔ دوطرفهٔ شناسایی‌شده: ${list[a].label}`,points:list[a].points});
+ for(let i=0;i<list.length;i++)if(i!==axis)options.push({label:list[i].label,points:list[i].points});
+ state.designEdgeOptions=options;
+ const select=$('design-edges');select.replaceChildren(option(-1,options.length?'بدون لبه (عرض ثابت طرح)':'لبه‌ای برای طرح پیدا نشد'));
+ options.forEach((edge,i)=>select.append(option(i,edge.label)));select.value=String(a>=0?0:-1);
 }
 function selectedEdges(C,list,axis,a,b) {
  if(a<0||a===axis||b===axis||b===a)return null;
@@ -74,6 +80,7 @@ function useSurvey(result,name,sample=false){
 }
 function useDesign(result,name){
  requireCandidates(result);state.design=result.candidates;state.designMessage=uploadMessage(result);$('design-name').textContent=name;
+ state.designHover=-1;$('design-scene-point').textContent='';
  fillSelect('design-axis',state.design,Survey.best(state.design));autoEdges(true);recalculate();
 }
 function useSample(){
@@ -176,6 +183,8 @@ function recalculate(){
 function recomputeComparison(){
  const fileMode=$('design-mode').value==='file',C=state.axis;
  $('design-file-settings').hidden=!fileMode;$('design-parameter').hidden=fileMode;
+ $('design-plan').hidden=!fileMode||!state.design.length;
+ if($('design-plan').hidden){state.designHover=-1;$('design-scene-point').textContent='';}
  const fixed=setting('design-width',20,.5), warning=[];
  let design;
  if(fileMode){
@@ -183,11 +192,11 @@ function recomputeComparison(){
   if(!item){note('compare-note','فایل طرح اصلی را بارگذاری کنید یا طرح پارامتری را انتخاب کنید.');return;}
   let D=Survey.line(item.points);const p=C.p[0],dist=q=>Math.hypot(q.x-p.x,q.y-p.y);
   if(dist(D.p[0])>dist(D.p.at(-1)))D=Survey.line(item.points,true);
-  const a=choice('design-edge-a'),b=choice('design-edge-b'),edges=selectedEdges(D,state.design,di,a,b), useWidth=a<0&&b<0;
-  design={C:D,edges,width:useWidth?fixed:null};
+  const edge=state.designEdgeOptions[choice('design-edges')],edges=edge?Survey.sides(D,edge):null;
+  design={C:D,edges,width:edges?null:fixed};
   warning.push(state.designMessage);
-  if(D.p.every(p=>Math.abs(p.z-D.p[0].z)<1e-8))warning.push('ارتفاع محور طرح در این فایل ثابت است؛ شیب طرح صفر محاسبه می‌شود. برای مقایسهٔ شیب، فایل طرح باید ارتفاع‌های Z متغیر داشته باشد.');
-  if(!useWidth&&!edges)warning.push('لبه‌های طرح قابل استفاده نیستند؛ برای عرض ثابت، هر دو انتخاب لبه را پاک کنید.');
+  if(D.p.every(p=>Math.abs(p.z-D.p[0].z)<1e-8))warning.push(Math.abs(D.p[0].z)<1e-8?'ارتفاع نقاط محور طرح در فایل همگی صفر است؛ احتمالاً مختصات Z در فایل ثبت نشده‌اند. برای محاسبهٔ پروفیل و شیب، محوری را انتخاب کنید که ارتفاع‌های واقعی Z دارد.':'ارتفاع محور طرح در این فایل ثابت است؛ شیب طرح صفر محاسبه می‌شود. برای مقایسهٔ شیب، فایل طرح باید ارتفاع‌های Z متغیر داشته باشد.');
+  if(edge&&!edges)warning.push('برای محاسبهٔ عرض طرح باید لبه‌های هر دو طرف محور انتخاب شوند؛ عرض ثابت طرح به‌عنوان جایگزین استفاده می‌شود.');
   else if(edges)warning.push('در مقاطع خارج از پوشش لبه‌های طرح، عرض طرح خالی می‌ماند.');
  }else{
   const direction=+($('design-direction').value)||Math.sign(C.p.at(-1).z-C.p[0].z)||1;
@@ -208,14 +217,71 @@ function paintChart(key,cv,opt={}){
  Charts.plot(cv,chartData(key),chartSets[key],{active:state.active[id],unit:key==='compare-s'?'%':'m',...opt});
 }
 function paintScene(key,cv,opt={}){
+ if(key==='design'){paintDesignScene(cv,opt);return;}
  const row=state[key==='width'?'width':'profile'][state.active[key==='width'?'width':'profile']];
  Charts.scene(cv,state.axis,state.profile,state.width,state.edges,state.camera[key],{width:key==='width',model:key==='width'?$('width-mode').value:'ribbon',mode:key==='width'?'ribbon':$('scene-mode').value,active:state.active[key],limit:state.limit,station:row?formatNumber(row.s,1):'',...opt});
+}
+function designItems(){
+ const ai=choice('design-axis'),options=state.designEdgeOptions,opt=options[choice('design-edges')],set=opt?new Set(opt.points):null;
+ if(ai<0||!state.design[ai])return [];
+ return state.design.map((q,i)=>{
+  if(i===ai)return {role:'axis',index:i,label:q.label,points:q.points,closed:q.closed};
+  return {role:set&&q.points.every(p=>set.has(p))?'edge':'other',index:i,label:q.label,points:q.points,closed:q.closed};
+ });
+}
+function designHoverText(item){
+ return item?`${item.role==='axis'?'محور طرح':item.role==='edge'?'لبهٔ انتخاب‌شده':'خط طرح'} · ${item.label}`:'';
+}
+function paintDesignScene(cv,opt={}){
+ designMapItems=designItems();
+ const hover=designMapItems[state.designHover]?state.designHover:-1;
+ cv.classList.toggle('is-pick',hover>=0);
+ $('design-scene-point').textContent=designHoverText(designMapItems[hover]);
+ Charts.plan(cv,designMapItems,state.camera.design,{...opt,hover,empty:state.design.length?'محور طرح را انتخاب کنید یا فایل طرح را دوباره بارگذاری کنید.':'فایل طرح را بارگذاری کنید تا نقشهٔ سه‌بعدی خطوط آن نمایش داده شود.'});
+}
+function hoverDesign(i){
+ const next=designMapItems[i]?i:-1;
+ if((state.designHover??-1)===next)return;
+ state.designHover=next;paintDesignScene($('design-scene'));
+}
+function chooseDesignOption(i){
+ if(i<0||choice('design-edges')===i)return;
+ $('design-edges').value=String(i);recalculate();
+}
+function designOptionFor(q){
+ const options=state.designEdgeOptions,current=options[choice('design-edges')],single=options.findIndex(o=>o.points===q.points);
+ if(current){
+  const set=new Set(current.points),inCurrent=q.points.every(p=>set.has(p));
+  if(inCurrent)return current.points===q.points?-1:single;
+  if(state.design.some(d=>d.points===current.points)){
+   const combined=[...current.points,...q.points],axis=state.design[choice('design-axis')];
+   if(axis&&Survey.sides(Survey.line(axis.points),{points:combined})){
+    const points=new Set(combined),match=options.findIndex(o=>o.points.length===combined.length&&o.points.every(p=>points.has(p)));
+    if(match>=0)return match;
+    const entry={label:`لبه‌های انتخابی: ${current.label} + ${q.label}`,points:combined};
+    options.push(entry);$('design-edges').append(option(options.length-1,entry.label));
+    return options.length-1;
+   }
+  }
+ }
+ return single;
+}
+function pickDesignLine(x,y){
+ const item=designMapItems[Charts.pickLine($('design-scene'),x,y)];
+ if(!item)return;
+ if(item.role==='axis'){
+  const select=$('design-axis');
+  if(select.value===String(item.index))return;
+  select.value=String(item.index);autoEdges(true);recalculate();
+ }else{
+  chooseDesignOption(designOptionFor(state.design[item.index]));
+ }
 }
 function paintActive(id,mark=false){
  const r=state[id][state.active[id]];
  if(id==='profile'){
   const station=r?`ایستگاه ${formatNumber(r.s,1)}`:'';
-  $('profile-point').textContent=r?`${station}  ·  ارتفاع ${formatNumber(r.z,2)} متر`:'';
+  $('profile-point').textContent=r?`${station}  ·  شیب ${formatNumber(r.grade,2)}%`:'';
   $('profile-scene-point').textContent=station;
   paintChart('profile',$('profile-chart'));paintScene('profile',$('profile-scene'));
  }else if(id==='width'){
@@ -224,7 +290,10 @@ function paintActive(id,mark=false){
   paintChart('width',$('width-chart'));paintScene('width',$('width-scene'));
  }else if(id==='compare'){
   for(const key of ['compare-z','compare-s','compare-w'])paintChart(key,$(key));
-  $('compare-point').textContent=r?`ایستگاه ${formatNumber(r.s,1)}  ·  اختلاف ارتفاع ${formatNumber(r.dz,2)} متر`:'';
+  const station=r?`ایستگاه ${formatNumber(r.s,1)}`:'',value=(n,d,unit)=>F(n)?`${formatNumber(n,d)}${unit}`:'—';
+  $('compare-point').textContent=r?`${station}  ·  اختلاف ارتفاع ${formatNumber(r.dz,2)} متر`:'';
+  $('compare-s-point').textContent=r?`${station}  ·  شیب اجرا ${value(r.ga,2,'%')}  ·  شیب طرح ${value(r.gd,2,'%')}`:'';
+  $('compare-w-point').textContent=r?`${station}  ·  عرض اجرا ${value(r.wa,2,' متر')}  ·  عرض طرح ${value(r.wd,2,' متر')}`:'';
  }
  if(mark){
   bookmarks[id]?.classList.remove('is-active');
@@ -232,7 +301,11 @@ function paintActive(id,mark=false){
   tr?.classList.add('is-active');bookmarks[id]=tr;
  }
 }
-function drawView(){if(state.view!=='report')paintActive(state.view,true);}
+function drawView(){
+ if(state.view==='report')return;
+ paintActive(state.view,true);
+ if(state.view==='compare')paintDesignScene($('design-scene'));
+}
 function pick(id,i){if(state.active[id]===i)return;state.active[id]=i;paintActive(id,true);}
 function hookChart(key,element){
  const cv=$(element),id=key.startsWith('compare-')?'compare':key;
@@ -343,7 +416,7 @@ for(const event of ['dragover','dragenter','dragleave','drop'])$('drop').addEven
 });
 $('axis').onchange=()=>{autoEdges();recalculate();};
 $('design-axis').onchange=()=>{autoEdges(true);recalculate();};
-for(const id of ['reverse','edge-a','edge-b','design-edge-a','design-edge-b','design-direction','design-mode','limit','width-step','compare-step','tol-z','tol-s','tol-w','design-grade','design-start','design-width'])$(id).addEventListener('change',recalculate);
+for(const id of ['reverse','edge-a','edge-b','design-edges','design-direction','design-mode','limit','width-step','compare-step','tol-z','tol-s','tol-w','design-grade','design-start','design-width'])$(id).addEventListener('change',recalculate);
 for(const b of document.querySelectorAll('[data-step]'))b.onclick=()=>{
  state.step=+b.dataset.step;document.querySelectorAll('[data-step]').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));recalculate();
 };
@@ -364,6 +437,18 @@ for(const row of document.querySelectorAll('[data-scene]')){
  for(const b of buttons)b.onclick=()=>{Charts.rotate(C,b.dataset.camera);buttons.forEach(q=>q.setAttribute('aria-pressed',String(q===b)));draw();};
  row.querySelector('input[type=range]').oninput=e=>{C.ex=+e.target.value;draw();};
 }
+const designCanvas=$('design-scene');let designPress=null;
+designCanvas.addEventListener('pointerdown',e=>{if(e.button>0)return;if(designPress){designPress.multi=true;return;}designPress={id:e.pointerId,x:e.clientX,y:e.clientY,multi:false};});
+designCanvas.addEventListener('pointerup',e=>{
+ if(!designPress||designPress.id!==e.pointerId)return;
+ const press=designPress;
+ designPress=null;
+ if(press.multi||e.button>0)return;
+ if(Math.hypot(e.clientX-press.x,e.clientY-press.y)<=6)pickDesignLine(e.clientX,e.clientY);
+});
+for(const ev of ['pointercancel','lostpointercapture'])designCanvas.addEventListener(ev,e=>{if(designPress?.id===e.pointerId)designPress=null;});
+designCanvas.addEventListener('pointermove',e=>{if(e.pointerType==='touch'||designPress||e.buttons)return;hoverDesign(Charts.pickLine(designCanvas,e.clientX,e.clientY));});
+designCanvas.addEventListener('pointerleave',()=>hoverDesign(-1));
 $('scene-mode').onchange=()=>paintScene('profile',$('profile-scene'));
 $('width-mode').onchange=()=>paintScene('width',$('width-scene'));
 for(const id of ['profile','width','compare'])hookTable(id);

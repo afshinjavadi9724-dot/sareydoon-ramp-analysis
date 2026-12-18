@@ -201,10 +201,13 @@ const Survey = (() => {
       if((finite(nx)&&nx!==0)||(finite(ny)&&ny!==0)||(finite(nz)&&nz!==1)||(e.type==='POLYLINE'&&(flags&80))){skipped++;continue;}
       if(e.type==='LWPOLYLINE') {
         const z=val(e,38)||0;
-        for(const [k,v] of e.tags){if(k===10)pts.push({x:numeric(v),y:NaN,z});else if(k===20&&pts.length)pts.at(-1).y=numeric(v);else if(k===42&&numeric(v))approximated=true;}
+        for(const [k,v] of e.tags){if(k===10)pts.push({x:numeric(v),y:NaN,z});else if(k===20&&pts.length)pts.at(-1).y=numeric(v);else if(k===30&&pts.length)pts.at(-1).z=numeric(v);else if(k===42&&numeric(v))approximated=true;}
       }else {
-        const z=val(e,30)||0;
-        for(let j=i+1;j<ents.length&&ents[j].type==='VERTEX';j++){if(val(ents[j],42)) approximated=true;const q=pt(ents[j]);if(!(flags&8)) q.z=z;pts.push(q);}
+        const z=val(e,30)||0, vertices=[];
+        for(let j=i+1;j<ents.length&&ents[j].type==='VERTEX';j++)vertices.push(ents[j]);
+        const elevations=vertices.reduce((range,v)=>{const value=val(v,30);if(finite(value)){range.min=Math.min(range.min,value);range.max=Math.max(range.max,value);range.count++;}return range;},{min:Infinity,max:-Infinity,count:0});
+        const hasVertexElevations=Boolean(flags&8)||(elevations.count>1&&elevations.max-elevations.min>eps);
+        for(const vertex of vertices){if(val(vertex,42)) approximated=true;const q=pt(vertex),vertexZ=val(vertex,30);if(!(hasVertexElevations&&finite(vertexZ)))q.z=z;pts.push(q);}
       }
       if(flags&1&&pts.length) pts.push(pts[0]);
       if(!pts.every(p=>finite(p.x)&&finite(p.y))){skipped++;continue;}

@@ -154,6 +154,7 @@ main{max-width:1420px;margin:0 auto;padding:22px 30px 0}
 .legend.design i{background:none;border-top:2px dashed var(--design);height:0}
 .comparison-legend{justify-content:flex-start;gap:16px}
 .point{min-width:0;text-align:left;font-size:.6875rem;color:var(--accent-ink);font-weight:500;font-variant-numeric:tabular-nums}
+.comparison-readout{flex:1 1 100%;text-align:start;line-height:1.6}
 .chart{display:block;width:100%;height:212px;direction:ltr;touch-action:pan-y}
 .chart.short{height:170px}
 .chart-caption{text-align:center;color:var(--muted);font-size:.625rem;min-height:15px;text-transform:uppercase;letter-spacing:.11em}
@@ -177,6 +178,9 @@ main{max-width:1420px;margin:0 auto;padding:22px 30px 0}
 .width-scale i{height:6px;width:clamp(38px,5vw,75px);border-radius:99px;background:linear-gradient(90deg,#3f5a74,#5c7f5f,#cf8047)}
 .scene-help{color:var(--muted);font-size:.6875rem;margin-top:8px}
 .scene-status .point{color:var(--scene-pick-text)}
+#design-scene-point{max-width:70%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scene.is-pick{cursor:pointer}
+.scene.is-pick:active{cursor:grabbing}
 .station-chart{cursor:crosshair}
 .station-chart:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
 #profile>.dashboard-grid{grid-template-columns:minmax(210px,27%) minmax(0,1fr)}

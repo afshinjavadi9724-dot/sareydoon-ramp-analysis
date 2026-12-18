@@ -214,6 +214,64 @@ const Charts = (() => {
     if(!opt.width&&w>=235){g.font='11px Vazirmatn, Tahoma, sans-serif';g.textAlign='right';g.direction='rtl';g.fillText(ribbon&&!hasWidth?'برای نمایش نوار، ابتدا لبه‌ها را تعیین کنید.':opt.limit>0?'سبز: شیب کم  ·  قرمز: رسیدن به حد شیب':'محور مسیر',w-9,h-9);}
     if(spikes&&w>=235){g.font='11px Vazirmatn, Tahoma, sans-serif';g.textAlign='right';g.direction='rtl';g.fillStyle=c.muted;g.fillText('بلندی و رنگ ستون = عرض مقطع (متر)',w-9,h-9);}
   }
+  function plan(cv,items,S,opt={}) {
+    cv.pickLine=null;
+    const b=surface(cv,opt.size);if(!b)return;
+    const {g,w,h}=b,c=colors(opt.light);g.fillStyle=c.panel;g.fillRect(0,0,w,h);
+    const list=(items||[]).map((it,i)=>({...it,i})).filter(it=>it.points?.length);
+    if(!list.length){blank(g,w,h,c,opt.empty||'فایل طرحی برای نمایش نیست');return;}
+    const css=opt.light?null:getComputedStyle(document.documentElement);
+    const tone=(name,fallback)=>css?.getPropertyValue('--scene-'+name).trim()||fallback;
+    const axisColor=tone('left','#20567f'),edgeColor=tone('right','#237644'),pickColor=tone('pick','#dc3835');
+    const co=Math.cos(S.yaw),si=Math.sin(S.yaw),sp=Math.sin(S.pitch),cp=Math.cos(S.pitch),origin=list[0].points[0];
+    const view=q=>{const x=q.x-origin.x,y=q.y-origin.y,z=(q.z-origin.z)*S.ex,u=x*co-y*si,v=x*si+y*co;return {x:u,y:-(v*sp+z*cp),d:v*cp-z*sp};};
+    let lx=Infinity,hx=-Infinity,ly=Infinity,hy=-Infinity;
+    for(const it of list)for(const q of it.points){const v=view(q);lx=Math.min(lx,v.x);hx=Math.max(hx,v.x);ly=Math.min(ly,v.y);hy=Math.max(hy,v.y);}
+    const scale=Math.min((w*.8)/(hx-lx||1e-9),(h*.74)/(hy-ly||1e-9))*S.zoom,mx=(lx+hx)/2,my=(ly+hy)/2;
+    const P=q=>{const p=view(q);return {x:w/2+(p.x-mx)*scale,y:h/2+(p.y-my)*scale,d:p.d};};
+    const projected=list.map(it=>{
+      const pts=it.points.map(P);
+      let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+      for(const p of pts){x0=Math.min(x0,p.x);x1=Math.max(x1,p.x);y0=Math.min(y0,p.y);y1=Math.max(y1,p.y);}
+      return {i:it.i,role:it.role,closed:it.closed,pts,box:{x0,y0,x1,y1}};
+    });
+    const line=(it,color,width,alpha=1)=>{
+      const pts=it.pts;g.globalAlpha=alpha;g.strokeStyle=color;g.fillStyle=color;g.lineJoin='round';g.lineCap='round';
+      if(pts.length<2){g.beginPath();g.arc(pts[0].x,pts[0].y,Math.max(2.4,width),0,Math.PI*2);g.fill();g.globalAlpha=1;return;}
+      g.lineWidth=width;g.beginPath();g.moveTo(pts[0].x,pts[0].y);
+      for(let i=1;i<pts.length;i++)g.lineTo(pts[i].x,pts[i].y);
+      if(it.closed)g.closePath();
+      g.stroke();g.globalAlpha=1;
+    };
+    const groups={other:[],edge:[],axis:[]};
+    for(const it of projected)(groups[it.role]||groups.other).push(it);
+    for(const it of groups.other)line(it,c.muted,1.25,.7);
+    for(const it of groups.edge)line(it,edgeColor,2.9);
+    for(const it of groups.axis)line(it,axisColor,3.3);
+    const hover=Number.isInteger(opt.hover)?projected.find(it=>it.i===opt.hover):null;
+    if(hover)line(hover,pickColor,hover.role==='axis'?3.9:3.4);
+    const tail={x:27,y:h-25},north={x:tail.x-si*21,y:tail.y-co*sp*21};
+    g.strokeStyle=c.muted;g.lineWidth=1.5;g.beginPath();g.moveTo(tail.x,tail.y);g.lineTo(north.x,north.y);g.stroke();
+    g.font='11px sans-serif';g.direction='ltr';g.textAlign='center';g.fillStyle=c.muted;g.fillText('N',north.x,north.y-6);
+    cv.pickLine=(clientX,clientY)=>{
+      const r=cv.getBoundingClientRect();if(!r.width||!r.height)return -1;
+      const x=clientX-r.left,y=clientY-r.top,slack=Math.max(14,Math.min(w,h)*.045);
+      let best=-1,bd=slack;
+      for(const it of projected){
+        if(x<it.box.x0-slack||x>it.box.x1+slack||y<it.box.y0-slack||y>it.box.y1+slack)continue;
+        const pts=it.pts,n=pts.length;
+        if(n===1){const d=Math.hypot(x-pts[0].x,y-pts[0].y);if(d<bd){bd=d;best=it.i;}continue;}
+        for(let k=1;k<n+(it.closed?1:0);k++){
+          const a=pts[k-1],b=pts[k%n],dx=b.x-a.x,dy=b.y-a.y,L=dx*dx+dy*dy;
+          const t=L?Math.max(0,Math.min(1,((x-a.x)*dx+(y-a.y)*dy)/L)):0;
+          const d=Math.hypot(x-(a.x+t*dx),y-(a.y+t*dy));
+          if(d<bd){bd=d;best=it.i;}
+        }
+      }
+      return best;
+    };
+  }
+  function pickLine(cv,clientX,clientY){return cv?.pickLine?cv.pickLine(clientX,clientY):-1;}
   function bindScene(cv,S,draw,onRotate){
     const p=new Map(), gap=()=>{const [a,b]=p.values();return Math.hypot(a.x-b.x,a.y-b.y);};
     cv.addEventListener('pointerdown',e=>{if(p.size>=2||e.button>0)return;cv.setPointerCapture(e.pointerId);p.set(e.pointerId,{x:e.clientX,y:e.clientY});});
@@ -224,5 +282,5 @@ const Charts = (() => {
     for(const ev of ['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(ev,e=>p.delete(e.pointerId));
     cv.addEventListener('wheel',e=>{e.preventDefault();S.zoom=Math.max(.3,Math.min(9,S.zoom*(e.deltaY<0?1.12:1/1.12)));draw();},{passive:false});
   }
-  return {plot,scene,nearest,camera,rotate,bindScene};
+  return {plot,scene,plan,pickLine,nearest,camera,rotate,bindScene};
 })();

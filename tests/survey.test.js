@@ -90,3 +90,41 @@ test('file comparison calculates nonzero design grades in execution direction', 
   near(rows[0].gd,10);
   near(rows[0].dg,10);
 });
+
+test('DXF preserves per-vertex elevations for design polylines', () => {
+  const d=['0','SECTION','2','ENTITIES',
+    '0','POLYLINE','8','DESIGN_AXIS_3D','70','0','30','900',
+    '0','VERTEX','10','0','20','0','30','1500',
+    '0','VERTEX','10','10','20','0','30','1501',
+    '0','VERTEX','10','20','20','0','30','1502',
+    '0','SEQEND',
+    '0','POLYLINE','8','FLAT_OFFSET','70','0','30','1800',
+    '0','VERTEX','10','0','20','20',
+    '0','VERTEX','10','10','20','20',
+    '0','SEQEND',
+    '0','LWPOLYLINE','8','LW_PROFILE','70','0','38','500',
+    '10','0','20','10','30','600','10','10','20','10','30','602',
+    '0','ENDSEC','0','EOF'].join('\n');
+  const {candidates}=Survey.dxf(d);
+  const axis=candidates.find(c=>c.label==='پلی‌لاین DESIGN_AXIS_3D');
+  const flat=candidates.find(c=>c.label==='پلی‌لاین FLAT_OFFSET');
+  const profile=candidates.find(c=>c.label==='پلی‌لاین LW_PROFILE');
+  assert.deepEqual(axis.points.map(p=>p.z),[1500,1501,1502]);
+  assert.deepEqual(flat.points.map(p=>p.z),[1800,1800]);
+  assert.deepEqual(profile.points.map(p=>p.z),[600,602]);
+  const actual=Survey.line(pts([0,0,1400],[10,0,1401],[20,0,1402]));
+  const rows=Survey.compare(actual,null,{C:Survey.line(axis.points)},10,{z:.1,s:1,w:.5});
+  near(rows[0].zd,1500);
+  near(rows[0].gd,10);
+});
+
+
+
+test('combined design edge candidates split into left and right boundaries', () => {
+  const C=Survey.line(pts([0,0,0],[20,0,2]));
+  const left=pts([0,5,0],[20,5,2]),right=pts([20,-5,2],[0,-5,0]);
+  const edges=Survey.sides(C,{points:[...left,...right]});
+  const rows=Survey.widths(C,edges,10);
+  assert.deepEqual(rows.map(q=>q.s),[0,10,20]);
+  for(const q of rows)near(q.w,10);
+});
