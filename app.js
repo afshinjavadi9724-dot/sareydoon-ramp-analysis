@@ -52,12 +52,16 @@ function uploadMessage(result){
  if(result.inferred)messages.push('چیدمان ستون‌ها حدسی است؛ پیش از استفاده، X، Y و Z را با فایل اصلی تطبیق دهید.');
  if(result.approximated)messages.push('قوس‌های DXF با پاره‌خط بین رأس‌ها تقریب زده شده‌اند؛ برای اندازه‌گیری دقیق، ابتدا قوس‌ها را در CAD قطعه‌بندی کنید.');
  if(result.skipped)messages.push(`${formatNumber(result.skipped)} ردیف یا موجودیت نامعتبر یا پشتیبانی‌نشده کنار گذاشته شد.`);
- if(Object.hasOwn(result,'unit')&&(!result.unit||!F(result.unit)))messages.push('واحد DXF مشخص نیست؛ محاسبات با فرض متر انجام می‌شوند.');
+ if(result.unitAssumed)messages.push('واحد DXF مشخص نشده بود؛ با تأیید شما فرض متر استفاده شده است. واحد مختصات را با فایل منبع تطبیق دهید.');
  return messages.join('\n');
 }
 function checkedDXF(text){
  const parsed=Survey.dxf(text);
  if(F(parsed.unit)&&parsed.unit!==0&&parsed.unit!==6)throw new Error('واحد این DXF متر نیست. مختصات فایل را در نرم‌افزار مبدا به متر تبدیل کنید و دوباره بارگذاری کنید.');
+ if(!F(parsed.unit)||parsed.unit===0){
+  if(!window.confirm('واحد DXF مشخص نشده است. آیا مطمئن هستید مختصات فایل بر حسب متر هستند؟\n\nاگر تأیید کنید، محاسبات با فرض متر انجام می‌شوند. در غیر این صورت فایل بارگذاری نخواهد شد.'))return null;
+  parsed.unitAssumed=true;
+ }
  return parsed;
 }
 function requireCandidates(result){if(!result.candidates.length)throw new Error('مسیر قابل محاسبه پیدا نشد. محور باید دست‌کم دو نقطه با مختصات افقی متفاوت داشته باشد.');}
@@ -91,7 +95,7 @@ async function readFile(file,design=false){
  const apply=r=>design?useDesign(r,file.name):useSurvey(r,file.name);
  try{
   const text=await file.text();if(serial!==(design?designLoad:surveyLoad))return;
-  if(Survey.isDXF(file.name,text)){apply(checkedDXF(text));$(host).replaceChildren();$(host).hidden=true;}
+  if(Survey.isDXF(file.name,text)){const result=checkedDXF(text);if(!result)return;apply(result);$(host).replaceChildren();$(host).hidden=true;}
   else {const d=Survey.textData(text);showMapping(host,d,apply);}
   clearTimeout(noticeTimer);note('notice','');
   if(!design) navigate('profile');
@@ -332,7 +336,7 @@ function reportFrame(html,onLoad){
 function safelyReport(show){try{const html=reportDocument();if(html)show(html);}catch(e){notify('ساخت گزارش انجام نشد: '+e.message);}}
 
 $('sample').onclick=useSample;
-for(const [id,isDesign] of [['hero-file',false],['survey-file',false],['design-file',true]])$(id).onchange=e=>{const file=e.target.files[0];e.target.value='';readFile(file,isDesign);};
+for(const [id,isDesign] of [['survey-file',false],['design-file',true]])$(id).onchange=e=>{const file=e.target.files[0];e.target.value='';readFile(file,isDesign);};
 for(const event of ['dragover','dragenter','dragleave','drop'])$('drop').addEventListener(event,e=>{
  e.preventDefault();$('drop').classList.toggle('is-over',event==='dragover'||event==='dragenter');if(event==='drop')readFile(e.dataTransfer.files[0]);
 });

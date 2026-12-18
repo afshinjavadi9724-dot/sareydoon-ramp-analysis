@@ -63,3 +63,10 @@ test('DXF detection accepts uppercase extensions, a .txt copy and recognizable D
   near(Survey.dxf(d).candidates[0].total,20);
   assert.equal(Survey.isDXF('points.csv','X,Y,Z\n0,5,10'),false);
 });
+
+test('DXF preserves explicit meter units and reports absent units as unknown', () => {
+  const entities=['0','SECTION','2','ENTITIES','0','LINE','10','0','20','0','11','10','21','0','0','ENDSEC','0','EOF'];
+  const withMeters=['0','SECTION','2','HEADER','9','$INSUNITS','70','6','0','ENDSEC',...entities].join('\n');
+  assert.equal(Survey.dxf(withMeters).unit,6);
+  assert.equal(Survey.dxf(entities.join('\n')).unit,null);
+});
