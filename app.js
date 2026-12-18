@@ -186,6 +186,7 @@ function recomputeComparison(){
   const a=choice('design-edge-a'),b=choice('design-edge-b'),edges=selectedEdges(D,state.design,di,a,b), useWidth=a<0&&b<0;
   design={C:D,edges,width:useWidth?fixed:null};
   warning.push(state.designMessage);
+  if(D.p.every(p=>Math.abs(p.z-D.p[0].z)<1e-8))warning.push('ارتفاع محور طرح در این فایل ثابت است؛ شیب طرح صفر محاسبه می‌شود. برای مقایسهٔ شیب، فایل طرح باید ارتفاع‌های Z متغیر داشته باشد.');
   if(!useWidth&&!edges)warning.push('لبه‌های طرح قابل استفاده نیستند؛ برای عرض ثابت، هر دو انتخاب لبه را پاک کنید.');
   else if(edges)warning.push('در مقاطع خارج از پوشش لبه‌های طرح، عرض طرح خالی می‌ماند.');
  }else{

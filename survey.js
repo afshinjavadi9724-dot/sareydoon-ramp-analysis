@@ -67,9 +67,10 @@ const Survey = (() => {
       if(score.length<2) continue;
       const left=score.filter(q=>q.off>eps).length, right=score.filter(q=>q.off < -eps).length;
       const clue=item.label, named=/edge|berm|left|right|لبه|چپ|راست/i.test(clue);
-      const d=score.reduce((v,q)=>v+Math.sqrt(q.d2),0)/score.length/(named?4:1);
-      if(left>=Math.max(2,.8*score.length)&&(!l||d<l.d)) l={i,d};
-      if(right>=Math.max(2,.8*score.length)&&(!r||d<r.d)) r={i,d};
+      const stations=score.map(q=>q.s),coverage=Math.min(1,(Math.max(...stations)-Math.min(...stations))/C.total);
+      const d=score.reduce((v,q)=>v+Math.sqrt(q.d2),0)/score.length/(named?4:1)*(2-coverage);
+      if(left>=Math.max(2,.65*score.length)&&(!l||d<l.d)) l={i,d};
+      if(right>=Math.max(2,.65*score.length)&&(!r||d<r.d)) r={i,d};
       if(left>=2&&right>=2&&Math.min(left,right)>=.22*score.length&&(!both||d<both.d)) both={i,d};
     }
     return l&&r?[l.i,r.i]:both?[both.i,-1]:[-1,-1];
@@ -113,7 +114,20 @@ const Survey = (() => {
     let peak=0; for(let i=1;i<C.cum.length;i++) peak=Math.max(peak,C.cum[i]-C.cum[i-1]);
     return {label,points:C.p,total:C.total,closed,unscaled,score:(closed?400:0)+(C.total<20?100:0)+peak*(C.p.length-1)/C.total+(/(?:^|[^a-z0-9])(?:cl|axis|center|centre|centerline)(?![a-z0-9])|وسط|محور/i.test(label)?-220:0)+(/edge|left|right|لبه|چپ|راست/i.test(label)?100:0)};
   }
-  function best(c) { return c.reduce((j,q,i)=>j<0||q.score<c[j].score?i:j,-1); }
+  function best(c) {
+    let chosen=-1,lowest=Infinity;
+    const shortlist=c.map((q,i)=>({i,score:q.score??0})).sort((a,b)=>a.score-b.score).slice(0,16);
+    for(const {i,score} of shortlist) {
+      let rank=score;
+      const q=c[i],points=q.points.length<=48?q.points:Array.from({length:48},(_,j)=>q.points[Math.round(j*(q.points.length-1)/47)]),C=line(points);
+      if(C.total) {
+        const [a,b]=chooseEdges(C,c,i);
+        if(a>=0&&b>=0)rank-=360;else if(a>=0)rank-=180;
+      }
+      if(chosen<0||rank<lowest){chosen=i;lowest=rank;}
+    }
+    return chosen;
+  }
   function pointGroups(items) {
     const groups=new Map();
     for(const q of items){const k=q.code?'نقاط کد '+q.code:'نقاط '+(q.layer||'برداشت'); if(!groups.has(k)) groups.set(k,[]);groups.get(k).push(q);}

@@ -70,3 +70,23 @@ test('DXF preserves explicit meter units and reports absent units as unknown', (
   assert.equal(Survey.dxf(withMeters).unit,6);
   assert.equal(Survey.dxf(entities.join('\n')).unit,null);
 });
+
+test('axis auto-selection favors a line flanked by opposing edges', () => {
+  const candidates=[
+    {label:'route A',score:0,points:pts([0,5,0],[10,5,1],[20,5,2])},
+    {label:'route B',score:0,points:pts([0,0,10],[10,0,11],[20,0,12])},
+    {label:'route C',score:0,points:pts([0,-5,0],[10,-5,1],[20,-5,2])}
+  ];
+  const axis=Survey.best(candidates);
+  assert.equal(axis,1);
+  assert.deepEqual(Survey.chooseEdges(Survey.line(candidates[axis].points),candidates,axis),[0,2]);
+});
+
+test('file comparison calculates nonzero design grades in execution direction', () => {
+  const actual=Survey.line(pts([0,0,100],[10,0,102],[20,0,104]));
+  const design=Survey.line(pts([20,0,101],[10,0,100],[0,0,99]));
+  const rows=Survey.compare(actual,null,{C:design},10,{z:.1,s:1,w:.5});
+  near(rows[0].ga,20);
+  near(rows[0].gd,10);
+  near(rows[0].dg,10);
+});
