@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0a">
+<meta name="description" content="داشبورد تحلیل شیب، پروفیل طولی و عرض رمپ معدن سریدون — پردازش کامل فایل‌های DXF و TXT در مرورگر.">
+<title>معدن سریدون — تحلیل رمپ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./styles.css">
+<script defer src="./survey.js"></script>
+<script defer src="./charts.js"></script>
+<script defer src="./exports.js"></script>
+<script defer src="./app.js"></script>
+</head>
+<body class="intro">
+<div class="loader" id="loader" role="status" aria-live="polite">
+  <div class="loader-centre">
+    <div class="loader-brand display">معدن سریدون</div>
+  </div>
+  <div class="loader-prog">
+    <div class="loader-track"><div class="loader-fill" id="loader-fill"></div></div>
+    <div class="loader-meta"><span class="loader-state display">در حال آماده‌سازی</span><span class="loader-count" id="loader-count">000</span></div>
+  </div>
+  <img class="loader-logo" src="./assets/logo-03-light.svg" alt="Afshin Javadi — Geomatics &amp; Land Surveying">
+</div>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0">
+<symbol id="i-mine" viewBox="0 0 24 24"><path d="m2 19 7-12 4 7 3-5 6 10Z"/><path d="m15 4 2-2m2 4 3-1M7 11l2 1 2-1"/></symbol>
+<symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 4v16h16M7 15l4-5 4 3 5-6"/></symbol>
+<symbol id="i-width" viewBox="0 0 24 24"><path d="M4 4v16M20 4v16M7 12h10m-7-3-3 3 3 3m4-6 3 3-3 3"/></symbol>
+<symbol id="i-compare" viewBox="0 0 24 24"><path d="M3 17l6-7 4 4 8-9M3 10l6-4 4 3 8-6"/><path d="M3 21h18"/></symbol>
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/></symbol>
+<symbol id="i-upload" viewBox="0 0 24 24"><path d="M7 16a4 4 0 0 1-.8-7.9A6 6 0 0 1 18 9.5a3.5 3.5 0 0 1-.5 7M12 21v-9m-3 3 3-3 3 3"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 3v12m-4-4 4 4 4-4M4 16v4h16v-4"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s7-3.5 7-10V5l-7-3-7 3v7c0 6.5 7 10 7 10Z"/><path d="m9 12 2 2 4-4"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h5m4 0h7M4 17h10m4 0h2"/><circle cx="11" cy="7" r="2"/><circle cx="16" cy="17" r="2"/></symbol>
+<symbol id="i-ruler" viewBox="0 0 24 24"><path d="m3 16 13-13 5 5L8 21zM8 11l2 2m1-5 2 2m1-5 2 2"/></symbol>
+<symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4c5-4 9 4 14 0v10c-5 4-9-4-14 0"/></symbol>
+<symbol id="i-alert" viewBox="0 0 24 24"><path d="m12 3 10 17H2zM12 9v4m0 3h.01"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M19 12H5m6 6-6-6 6-6"/></symbol>
+<symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12 4 7.5m8 4.5v9"/></symbol>
+<symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.6 14.2A8.9 8.9 0 0 1 9.8 3.4 9 9 0 1 0 20.6 14.2Z"/></symbol>
+<symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+</svg>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+  <a class="brand" href="#profile"><span class="brand-mark"><img src="./assets/logo-03-mark.svg" alt=""></span><span><strong>معدن سریدون</strong><small>SAREYDOON</small></span></a>
+  <div class="workspace"><span class="workspace-icon"><svg class="icon"><use href="#i-grid"/></svg></span><div><small>فضای کاری</small><strong>تحلیل و نقشه‌برداری</strong></div></div>
+  <div class="nav-label">بخش‌ها</div>
+  <nav class="navigation" aria-label="بخش‌های داشبورد">
+    <a href="#profile" data-view="profile" aria-current="page"><svg class="icon"><use href="#i-chart"/></svg><span>شیب و پروفیل</span></a>
+    <a href="#width" data-view="width"><svg class="icon"><use href="#i-width"/></svg><span>عرض رمپ</span></a>
+    <a href="#compare" data-view="compare"><svg class="icon"><use href="#i-compare"/></svg><span>مقایسه با طرح</span></a>
+    <a href="#report" data-view="report"><svg class="icon"><use href="#i-file"/></svg><span>گزارش و خروجی</span></a>
+  </nav>
+  <div class="side-footer"><svg class="icon"><use href="#i-shield"/></svg><div><strong>پردازش محلی</strong><small>فایل‌ها از دستگاه شما خارج نمی‌شوند.</small></div></div>
+</aside>
+<div class="backdrop" id="backdrop" hidden></div>
+<div class="main-shell">
+<header class="topbar"><div class="breadcrumb"><button class="icon-btn mobile-menu" id="menu" type="button" aria-label="باز کردن منو" aria-controls="sidebar" aria-expanded="false"><svg class="icon"><use href="#i-menu"/></svg></button><svg class="icon breadcrumb-icon"><use href="#i-grid"/></svg><span class="crumb-root">فضای کاری</span><span class="crumb-sep">/</span><strong id="view-name">شیب و پروفیل</strong></div><div class="top-actions"><span class="status"><span></span>پردازش محلی</span><button class="icon-btn" type="button" id="theme" aria-label="تغییر پوسته"><svg class="icon"><use href="#i-moon"/></svg></button></div></header>
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-content">
+      <div class="eyebrow"><i></i> معدن سریدون · نقشه‌برداری</div>
+      <h1 id="hero-title">تحلیل و بررسی رمپ</h1>
+      <p>فایل برداشت را بارگذاری کنید؛ ایستگاه‌گذاری، درصد شیب، عرض بین لبه‌ها و مقایسه با طرح اصلی خودکار محاسبه می‌شود.</p>
+      <div class="hero-actions">
+        <label class="btn accent file-picker"><svg class="icon"><use href="#i-upload"/></svg>بارگذاری فایل<input id="hero-file" type="file" aria-label="بارگذاری فایل برداشت (DXF, TXT, CSV)"></label>
+      </div>
+    </div>
+    <div class="hero-meta"><span>DXF متنی · TXT · CSV</span><span>ایستگاه‌گذاری 5 و 10 متر</span><span>خروجی اکسل و PDF</span></div>
+    <div class="hero-mark" aria-hidden="true">SAREYDOON</div>
+  </section>
+  <p id="notice" class="notice" role="status" hidden></p>
+  <section id="survey-mapping" class="panel mapping" hidden></section>
+
+  <section id="profile" class="view" aria-labelledby="profile-heading">
+    <div class="section-title"><div><h2 id="profile-heading">خلاصهٔ برداشت</h2><p class="muted">شاخص‌های کلیدی مسیر در جهت ایستگاه‌گذاری انتخابی</p></div><span class="badge" data-badge><i></i> دادهٔ نمونه</span></div>
+    <div class="metrics" id="profile-metrics"></div>
+    <div class="analysis-pair">
+      <article class="panel chart-panel"><div class="panel-head"><div><h3>پروفیل طولی رمپ</h3><p>ماوس را روی پروفیل حرکت دهید یا روی آن بزنید؛ همان ایستگاه روی نمای رمپ با یک مقطع عرضی قرمز مشخص می‌شود.</p></div><button id="png" class="btn secondary compact" type="button"><svg class="icon"><use href="#i-down"/></svg>PNG</button></div><div class="chart-meta"><span class="legend"><i></i> ارتفاع برداشت</span><output id="profile-point" class="point" aria-live="off"></output></div><canvas id="profile-chart" class="chart station-chart" tabindex="0" aria-label="پروفیل طولی؛ با کلیدهای جهت، ایستگاه روی پلان جابه‌جا می‌شود."></canvas><div class="chart-caption">فاصله افقی از ابتدای مسیر (متر)</div></article>
+      <article class="panel scene-panel" id="profile-plan"><div class="panel-head"><div><h3>پلان و نمای سه‌بعدی محور</h3><p>نقطهٔ قرمز، موقعیت ایستگاه انتخاب‌شده روی پروفیل است.</p></div><span class="mini-icon"><svg class="icon"><use href="#i-cube"/></svg></span></div><div class="scene-status"><span class="scene-key marker"><i></i> ایستگاه انتخاب‌شده روی پروفیل</span><output id="profile-scene-point" class="point" aria-live="off"></output></div><canvas id="profile-scene" class="scene" aria-label="نمای سه‌بعدی رمپ با نوار عرض، مقاطع عرضی و موقعیت انتخاب‌شده روی پروفیل" role="img"></canvas><div class="width-legend" aria-label="راهنمای رنگ نمای رمپ"><span class="scene-key left-edge"><i></i> لبهٔ چپ</span><span class="scene-key right-edge"><i></i> لبهٔ راست</span><span class="scene-key marker"><i></i> مقطع عرضی در ایستگاه</span></div><div class="fields scene-controls" data-scene="profile"><div class="segmented" role="group" aria-label="نوع نما"><button type="button" data-camera="3d" aria-pressed="true">نمای سه‌بعدی</button><button type="button" data-camera="plan" aria-pressed="false">پلان از بالا</button></div><label>اغراق ارتفاع<input type="range" min="1" max="10" step="0.5" value="1"></label><label>مدل نمایش<select id="scene-mode"><option value="ribbon">نوار رمپ و مقاطع عرضی</option><option value="line">محور بر اساس شیب</option><option value="curtain">دیوار ارتفاعی</option></select></label></div></article>
+    </div>
+    <div class="dashboard-grid">
+      <article class="panel"><div class="panel-head"><div><h3>فایل برداشت</h3><p>مدیریت داده‌های نقشه‌برداری</p></div><span class="mini-icon"><svg class="icon"><use href="#i-file"/></svg></span></div><label class="drop file-picker" id="drop"><span class="drop-icon"><svg class="icon"><use href="#i-upload"/></svg></span><strong>انتخاب فایل یا کشیدن به اینجا</strong><small>DXF, TXT, CSV</small><input id="survey-file" type="file" aria-label="انتخاب فایل برداشت (DXF, TXT, CSV)"></label><div class="file-info"><span class="file-dot"><svg class="icon"><use href="#i-check"/></svg></span><div><strong id="file-name" dir="auto">برداشت نمونه</strong><small id="file-detail">داده آزمایشی داخلی</small></div></div><button class="text-btn" type="button" id="sample">بارگذاری دادهٔ نمونه <svg class="icon"><use href="#i-arrow"/></svg></button></article>
+      <article class="panel"><div class="panel-head"><div><h3>تنظیمات ایستگاه‌گذاری</h3><p>محور، جهت و آستانهٔ تحلیل شیب</p></div><span class="mini-icon"><svg class="icon"><use href="#i-sliders"/></svg></span></div><div class="fields"><label class="wide">خط وسط رمپ<select id="axis"></select></label><div><span class="field-name" id="station-label">گام ایستگاه‌گذاری</span><div class="segmented" aria-labelledby="station-label" role="group"><button type="button" data-step="5" aria-pressed="true">5 متر</button><button type="button" data-step="10" aria-pressed="false">10 متر</button></div></div><label>حد شیب (%)<input id="limit" type="number" lang="en" min="0" step="0.5" value="10"></label><label class="check"><input id="reverse" type="checkbox"> معکوس کردن جهت</label></div><p id="axis-note" class="inline-note" hidden></p></article>
+    </div>
+    <article class="panel table-panel"><div class="panel-head"><div><h3>جدول ایستگاه‌ها</h3><p>شیب هر ردیف تا ایستگاه بعدی است؛ مقدار منفی یعنی سرازیری.</p></div><button class="btn secondary" type="button" data-excel="profile"><svg class="icon"><use href="#i-down"/></svg>خروجی اکسل</button></div><div id="profile-table"></div></article>
+  </section>
+
+  <section id="width" class="view" aria-labelledby="width-heading" hidden>
+    <div class="section-title"><div><h2 id="width-heading">عرض رمپ</h2><p class="muted">عرض افقی عمود بر خط وسط، بین لبه‌های برداشت‌شده</p></div><span class="badge" data-badge><i></i> دادهٔ نمونه</span></div>
+    <article class="panel"><div class="panel-head"><div><h3>لبه‌ها و فاصلهٔ مقاطع</h3><p>دو لبهٔ جداگانه یا یک مجموعه شامل نقاط هر دو طرف را انتخاب کنید.</p></div><span class="mini-icon"><svg class="icon"><use href="#i-width"/></svg></span></div><div class="fields edge-fields" id="survey-edges"><label>لبهٔ اول یا مجموعهٔ دوطرفه<select id="edge-a"></select></label><label>لبهٔ دوم (اختیاری)<select id="edge-b"></select></label><label>فاصله (متر)<input id="width-step" type="number" lang="en" min="0.5" step="0.5" value="5"></label></div><p id="width-note" class="inline-note" hidden></p></article>
+    <div class="metrics" id="width-metrics"></div>
+    <div class="analysis-pair">
+      <article class="panel chart-panel"><div class="panel-head"><div><h3>عرض در امتداد رمپ</h3><p>با حرکت روی نمودار، همان مقطع در نمای رمپ قرمز می‌شود.</p></div></div><div class="chart-meta"><span class="legend"><i></i> عرض مقطع</span><output class="point" id="width-point" aria-live="off"></output></div><canvas id="width-chart" class="chart station-chart" tabindex="0" aria-label="نمودار عرض؛ با کلیدهای جهت، مقطع روی پلان جابه‌جا می‌شود."></canvas><div class="chart-caption">فاصله افقی از ابتدای مسیر (متر)</div></article>
+      <article class="panel scene-panel" id="width-plan"><div class="panel-head"><div><h3>پلان سه‌بعدی ستون‌های عرض</h3><p>هر ایستگاه یک ستون دارد؛ بلندی و رنگ ستون پهنای همان مقطع را نشان می‌دهد و ستون ایستگاه انتخاب‌شده قرمز است.</p></div><span class="mini-icon"><svg class="icon"><use href="#i-cube"/></svg></span></div><div class="scene-status"><span class="scene-key marker"><i></i> مقطع انتخاب‌شده</span><output class="point" id="width-scene-point" aria-live="off"></output></div><canvas id="width-scene" class="scene" aria-label="نمای سه‌بعدی ستون‌های عرض در امتداد رمپ" role="img"></canvas><div class="width-legend" aria-label="راهنمای رنگ نمای عرض"><span class="scene-key left-edge"><i></i> لبهٔ چپ</span><span class="scene-key right-edge"><i></i> لبهٔ راست</span><span class="width-scale" dir="ltr"><span dir="rtl">باریک‌تر</span><i></i><span dir="rtl">پهن‌تر</span></span></div><div class="fields scene-controls" data-scene="width"><div class="segmented" role="group" aria-label="نوع نما"><button type="button" data-camera="3d" aria-pressed="true">نمای سه‌بعدی</button><button type="button" data-camera="plan" aria-pressed="false">پلان از بالا</button></div><label>اغراق ارتفاع<input type="range" min="1" max="10" step="0.5" value="1"></label><label>مدل نمایش<select id="width-mode"><option value="spikes">ستون‌های عرض (هیستوگرام سه‌بعدی)</option><option value="ribs">دنده‌های مقطعی عرض</option><option value="ribbon">نوار پیوستهٔ رمپ</option></select></label></div><p class="scene-help">برای چرخش بکشید؛ با چرخ ماوس یا دو انگشت اندازهٔ نما را تغییر دهید.</p></article>
+    </div>
+    <article class="panel table-panel"><div class="panel-head"><div><h3>جدول مقاطع</h3><p>مختصات محل برخورد مقطع عمود با هر دو لبه</p></div><button class="btn secondary" type="button" data-excel="width"><svg class="icon"><use href="#i-down"/></svg>خروجی اکسل</button></div><div id="width-table"></div></article>
+  </section>
+
+  <section id="compare" class="view" aria-labelledby="compare-heading" hidden>
+    <div class="section-title"><div><h2 id="compare-heading">مقایسه با طرح</h2><p class="muted">کنترل اختلاف ارتفاع، شیب و عرض اجرا نسبت به طرح اصلی</p></div><span class="badge" data-badge><i></i> دادهٔ نمونه</span></div>
+    <article class="panel"><div class="panel-head"><div><h3>تنظیمات طرح و تلورانس‌ها</h3><p>در طرح فایلی، ارتفاع از نزدیک‌ترین موقعیت روی محور طرح خوانده می‌شود.</p></div><span class="mini-icon"><svg class="icon"><use href="#i-sliders"/></svg></span></div>
+      <div class="fields" id="compare-settings"><label class="wide">منبع طرح<select id="design-mode"><option value="parameter">پارامتری (شیب و عرض ثابت)</option><option value="file">فایل طرح (DXF / TXT / CSV)</option></select></label><label>فاصله مقاطع (m)<input type="number" lang="en" id="compare-step" min="1" value="5"></label><label>تلورانس ارتفاع (m)<input type="number" lang="en" id="tol-z" min="0" step="0.05" value="0.3"></label><label>تلورانس شیب (%)<input type="number" lang="en" id="tol-s" min="0" step="0.1" value="1"></label><label>تلورانس عرض (m)<input type="number" lang="en" id="tol-w" min="0" step="0.1" value="0.5"></label></div>
+      <div class="fields sub-fields" id="design-parameter"><label>شیب طرح (%)<input id="design-grade" type="number" lang="en" min="0" step="0.5" value="8"></label><label>جهت شیب<select id="design-direction"><option value="0">مطابق جهت کلی برداشت</option><option value="1">صعودی</option><option value="-1">نزولی</option></select></label><label>ارتفاع شروع (m)<input id="design-start" type="number" lang="en" step="0.01" placeholder="ارتفاع شروع برداشت"></label></div>
+      <div id="design-file-settings" class="sub-fields" hidden><div class="fields"><label class="btn secondary file-picker"><svg class="icon"><use href="#i-upload"/></svg>انتخاب فایل طرح<input id="design-file" type="file" aria-label="انتخاب فایل طرح (DXF, TXT, CSV)"></label><span id="design-name" class="muted" dir="auto"></span></div><section id="design-mapping" class="mapping sub-fields" hidden></section><div class="fields edge-fields sub-fields"><label>محور طرح<select id="design-axis"></select></label><label>لبهٔ اول یا مجموعهٔ دوطرفه<select id="design-edge-a"></select></label><label>لبهٔ دوم (اختیاری)<select id="design-edge-b"></select></label></div></div>
+      <div class="fields sub-fields"><label>عرض ثابت طرح (m)<input id="design-width" type="number" lang="en" min="0.5" step="0.5" value="20"></label></div><p id="compare-note" class="inline-note" hidden></p></article>
+    <div class="metrics" id="compare-metrics"></div>
+    <article class="panel chart-panel"><div class="panel-head"><div><h3>پروفیل ارتفاع اجرا و طرح</h3><p>مقایسه ارتفاع در هر ایستگاه</p></div></div><div class="chart-meta comparison-legend"><span class="legend"><i></i> برداشت اجرا</span><span class="legend design"><i></i> طرح اصلی</span><output class="point" id="compare-point"></output></div><canvas id="compare-z" class="chart" aria-label="مقایسه ارتفاع اجرا و طرح" role="img"></canvas><div class="chart-caption">فاصله افقی از ابتدای مسیر (متر)</div></article>
+    <div class="two-up"><article class="panel chart-panel"><div class="panel-head"><div><h3>مقایسه شیب (%)</h3><p>برداشت اجرا در برابر طرح اصلی</p></div></div><canvas id="compare-s" class="chart short" aria-label="مقایسه شیب" role="img"></canvas></article><article class="panel chart-panel"><div class="panel-head"><div><h3>مقایسه عرض (m)</h3><p>برداشت اجرا در برابر طرح اصلی</p></div></div><canvas id="compare-w" class="chart short" aria-label="مقایسه عرض" role="img"></canvas></article></div>
+    <article class="panel table-panel"><div class="panel-head"><div><h3>جدول مقایسه</h3><p>ردیف‌های رنگی حداقل در یک شاخص خارج از تلورانس هستند.</p></div><button class="btn secondary" type="button" data-excel="compare"><svg class="icon"><use href="#i-down"/></svg>خروجی اکسل</button></div><div id="compare-table"></div></article>
+  </section>
+
+  <section id="report" class="view" aria-labelledby="report-heading" hidden>
+    <div class="section-title"><div><h2 id="report-heading">گزارش و خروجی</h2><p class="muted">جدول‌ها و نمودارهای برداشت را در یک گزارش قابل چاپ آماده کنید.</p></div></div>
+    <article class="panel"><div class="panel-head"><div><h3>مشخصات گزارش</h3><p>فقط بخش‌های انتخاب‌شده که داده دارند در گزارش درج می‌شوند.</p></div><span class="mini-icon"><svg class="icon"><use href="#i-file"/></svg></span></div><div class="fields"><label class="wide">عنوان گزارش<input id="report-title" value="گزارش شیب و عرض رمپ معدن سریدون"></label><label>کارفرما<input id="report-client"></label><label>تهیه‌کننده<input id="report-author"></label></div><div class="fields sub-fields" id="report-choices"><label class="check"><input type="checkbox" value="profile" checked> شیب و پروفیل</label><label class="check"><input type="checkbox" value="width" checked> عرض رمپ</label><label class="check"><input type="checkbox" value="compare" checked> مقایسه با طرح</label></div><div class="fields sub-fields"><button class="btn primary" type="button" id="preview-report">پیش‌نمایش گزارش</button><button class="btn secondary" type="button" id="save-report"><svg class="icon"><use href="#i-down"/></svg>ذخیره HTML</button><button class="btn secondary" type="button" id="print-report">چاپ / ذخیره PDF</button></div></article>
+    <article class="panel" id="report-preview"><p class="empty">برای دیدن گزارش، «پیش‌نمایش گزارش» را بزنید.</p></article>
+  </section>
+  <footer class="main-footer"><span>معدن سریدون <i></i> ابزار تحلیل رمپ</span><span>محاسبات بر اساس فاصلهٔ افقی، بر حسب متر</span></footer>
+</main>
+</div>
+</div>
+</body>
+</html>

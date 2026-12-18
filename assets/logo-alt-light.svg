@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 128" role="img" aria-labelledby="aj2l-title aj2l-desc">
+  <title id="aj2l-title">Afshin Javadi — Geomatics, Surveying &amp; Mapping</title>
+  <desc id="aj2l-desc">Light alternative surveying identity for dark backgrounds: a precise map waypoint set into flowing topographic contours, beside the stacked name Afshin Javadi.</desc>
+  <defs>
+    <clipPath id="aj2l-clip"><rect x="8" y="14" width="100" height="100" rx="30"/></clipPath>
+    <linearGradient id="aj2l-accent" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#97501f"/>
+      <stop offset="1" stop-color="#cf8047"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="14" width="100" height="100" rx="30" fill="#131313" stroke="rgba(255,255,255,.14)" stroke-width="1"/>
+  <g clip-path="url(#aj2l-clip)" fill="none" stroke-linecap="round">
+    <path d="M-7 39C12 27 20 30 32 38c13 9 20 7 32-1 14-9 30-8 49 4" stroke="#cf8047" stroke-width="1.7" opacity=".44"/>
+    <path d="M-8 53c17-13 29-13 42-4 11 8 20 9 32 0 14-10 29-11 48 2" stroke="#cf8047" stroke-width="1.8" opacity=".6"/>
+    <path d="M-8 68c18-14 30-14 44-4 11 8 20 9 32 0 13-10 28-11 47 2" stroke="#cf8047" stroke-width="2" opacity=".76"/>
+    <path d="M-7 84c19-14 32-15 46-5 11 9 20 10 32 1 12-9 27-10 44 2" stroke="#cf8047" stroke-width="1.8" opacity=".52"/>
+    <path d="M2 101c15-10 28-10 40-2 12 8 21 8 32 0 11-8 22-9 36-2" stroke="#cf8047" stroke-width="1.5" opacity=".34"/>
+  </g>
+  <g fill="none" stroke="#f4f3f1" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M58 35v8m0 31v8M35 58h8m31 0h8" stroke-width="1.8" opacity=".85"/>
+    <path d="M58 43c-8 0-14 6-14 14 0 10 14 23 14 23s14-13 14-23c0-8-6-14-14-14Z" fill="#131313" stroke-width="2.5"/>
+    <circle cx="58" cy="57" r="5.3" fill="url(#aj2l-accent)" stroke="#fff" stroke-width="1.4"/>
+  </g>
+  <path d="M132 29v70" stroke="rgba(255,255,255,.18)" stroke-width="1"/>
+  <g font-family="'Onest','Segoe UI',Helvetica,Arial,sans-serif">
+    <text x="151" y="55" font-size="27" font-weight="700" letter-spacing="3.2" fill="#ffffff">AFSHIN</text>
+    <text x="151" y="82" font-size="27" font-weight="500" letter-spacing="3.2" fill="#ffffff">JAVADI</text>
+    <path d="M152 94h29" stroke="#cf8047" stroke-width="2" stroke-linecap="round"/>
+    <text x="190" y="98" font-size="10.5" font-weight="600" letter-spacing="2.2" fill="#cf8047">GEOMATICS · SURVEYING · MAPPING</text>
+    <text x="152" y="115" font-size="8.5" font-weight="500" letter-spacing="2" fill="rgba(255,255,255,.52)">LAND SURVEY · UAV · GIS</text>
+  </g>
+</svg>

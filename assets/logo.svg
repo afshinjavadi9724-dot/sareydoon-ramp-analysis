@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 120" role="img" aria-labelledby="aj-title aj-desc">
+  <title id="aj-title">Afshin Javadi — Surveying &amp; Mapping</title>
+  <desc id="aj-desc">A survey tripod and GNSS prism standing over contour lines, beside the name Afshin Javadi, surveying and mapping.</desc>
+  <defs>
+    <clipPath id="aj-badge"><rect x="4" y="12" width="96" height="96" rx="27"/></clipPath>
+    <linearGradient id="aj-accent" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#97501f"/>
+      <stop offset="1" stop-color="#cf8047"/>
+    </linearGradient>
+  </defs>
+  <g id="aj-mark">
+    <rect x="4" y="12" width="96" height="96" rx="27" fill="#0a0a0a"/>
+    <g clip-path="url(#aj-badge)" fill="none" stroke="#cf8047" stroke-linecap="round">
+      <path d="M-8 70C16 52 34 84 58 64S88 50 106 64" stroke-width="2" opacity=".5"/>
+      <path d="M-8 86C16 68 34 100 58 80S88 66 106 80" stroke-width="2" opacity=".32"/>
+      <path d="M-8 100C16 84 40 108 64 92S92 82 106 92" stroke-width="1.6" opacity=".2"/>
+    </g>
+    <g fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round">
+      <path d="M32 86 48 46"/>
+      <path d="M64 86 48 46"/>
+      <path d="M48 94 48 46"/>
+    </g>
+    <g fill="#fff">
+      <circle cx="32" cy="86" r="2.4"/>
+      <circle cx="64" cy="86" r="2.4"/>
+      <circle cx="48" cy="94" r="2.4"/>
+    </g>
+    <circle cx="48" cy="42" r="5" fill="url(#aj-accent)"/>
+    <circle cx="48" cy="42" r="1.8" fill="#fff"/>
+    <g fill="none" stroke="#cf8047" stroke-width="1.4" opacity=".85">
+      <circle cx="48" cy="24" r="3.2"/>
+      <path d="M48 17v3.6M48 27.4v3.6M41 24h3.6M51.4 24h3.6"/>
+    </g>
+  </g>
+  <g id="aj-text" font-family="'Onest','Segoe UI',Helvetica,Arial,sans-serif">
+    <line x1="120" y1="28" x2="120" y2="92" stroke="#e6e5e2" stroke-width="1"/>
+    <text x="140" y="53" font-size="32" font-weight="700" letter-spacing="1.4" fill="#0a0a0a">AFSHIN JAVADI</text>
+    <text x="140" y="77" font-size="12.5" font-weight="600" letter-spacing="4" fill="#b15f2c">SURVEYING &amp; MAPPING</text>
+    <text x="141" y="98" font-size="9.5" font-weight="500" letter-spacing="2.4" fill="#8d8d8d">LAND · UAV · GIS · CONTOURS</text>
+  </g>
+</svg>
