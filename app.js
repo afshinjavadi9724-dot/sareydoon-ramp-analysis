@@ -135,7 +135,12 @@ function summarizeCompare(){
   let max=null;for(const q of r)if(F(q[key])&&(!max||Math.abs(q[key])>Math.abs(max[key])))max=q;
   return [title,max?formatNumber(Math.abs(max[key]),2):'—',max?unit:'',max?`در ایستگاه ${formatNumber(max.s,2)}`:'دادهٔ مقایسه در دسترس نیست',icon,style];
  };
- return [metric('dz','بیشترین اختلاف ارتفاع','متر','chart'),metric('dg','بیشترین اختلاف شیب','واحد درصد','chart','blue'),metric('dw','بیشترین اختلاف عرض','متر','width'),['خارج از تلورانس',formatNumber(r.filter(q=>q.over).length),'ردیف',`از ${formatNumber(r.length)} ایستگاه`,'alert','orange']];
+ const mean=key=>{let sum=0,n=0;for(const q of r)if(F(q[key])){sum+=q[key];n++;}return n?sum/n:null;};
+ const count=key=>{let n=0;for(const q of r)if(F(q[key]))n++;return n;};
+ const ga=mean('ga'),gd=mean('gd'),wa=mean('wa'),wd=mean('wd');
+ const average=ga===null?'—':`${formatNumber(ga,2)}% / ${formatNumber(gd,2)}%`;
+ const averageWidth=wa===null?'—':`${formatNumber(wa,2)} / ${formatNumber(wd,2)}`;
+ return [metric('dz','بیشترین اختلاف ارتفاع','متر','chart'),metric('dg','بیشترین اختلاف شیب','واحد درصد','chart','blue'),['میانگین شیب اجرا / طرح',average,'',gd===null?'شیب طرح در دسترس نیست':`میانگین در ${formatNumber(r.length)} ایستگاه`,'chart','blue'],['میانگین عرض اجرا / طرح',averageWidth,wa===null?'':'متر',wd===null?'عرض طرح در دسترس نیست':`میانگین در ${formatNumber(count('wa'))} ایستگاه`,'width','blue']];
 }
 function summarize(id,items) {
  const box=$(id+'-metrics'),frag=document.createDocumentFragment();
