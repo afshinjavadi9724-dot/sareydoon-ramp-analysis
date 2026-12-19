@@ -22,6 +22,9 @@ const Charts = (() => {
     return a;
   }
   function blank(g,w,h,c,message){g.fillStyle=c.muted;g.textAlign='center';g.font='13px Vazirmatn, Tahoma, sans-serif';g.direction='rtl';g.fillText(message,w/2,h/2);}
+  function roundBox(g,x,y,w,h,r){
+    r=Math.min(r,w/2,h/2);g.beginPath();g.moveTo(x+r,y);g.lineTo(x+w-r,y);g.quadraticCurveTo(x+w,y,x+w,y+r);g.lineTo(x+w,y+h-r);g.quadraticCurveTo(x+w,y+h,x+w-r,y+h);g.lineTo(x+r,y+h);g.quadraticCurveTo(x,y+h,x,y+h-r);g.lineTo(x,y+r);g.quadraticCurveTo(x,y,x+r,y);g.closePath();
+  }
   function plot(cv,rows,series,opt={}) {
     const b=surface(cv,opt.size); if(!b)return;
     const {g,w,h}=b, c=colors(opt.light);g.fillStyle=c.panel;g.fillRect(0,0,w,h);cv.domain=null;
@@ -55,6 +58,27 @@ const Charts = (() => {
     g.restore();
     if(opt.unit){g.font='10px Vazirmatn, Tahoma, sans-serif';g.fillStyle=c.muted;g.textAlign='left';g.fillText(opt.unit,3,10);}
     if(opt.caption){g.font='11px Vazirmatn, Tahoma, sans-serif';g.textAlign='right';g.fillText(opt.caption,w-12,11);}
+    const tip=opt.tip;
+    if(tip){
+      const row=rows[tip.i];
+      if(row&&F(tip.ux)&&F(tip.uy)&&F(tip.fx)&&F(tip.fy)){
+        const fmt=(n,d=2)=>opt.format?opt.format(n,d):axisNumber.format(n);
+        const lines=[`x: ${fmt(tip.ux,3)} m`,`y: ${fmt(tip.uy,3)} m`];
+        g.font='600 11px Vazirmatn, Tahoma, sans-serif';g.direction='ltr';g.textAlign='left';g.textBaseline='middle';
+        const padX=8,padY=7,lineH=15,textW=Math.max(...lines.map(t=>g.measureText(t).width));
+        const bw=Math.ceil(padX*2+textW),bh=lineH*lines.length+padY*2,sx=tip.fx*w,sy=tip.fy*h;
+        let bx=sx+10,by=sy-bh-10;
+        if(bx+bw>w-4)bx=sx-bw-10;
+        if(by<4)by=sy+10;
+        bx=Math.min(Math.max(4,bx),Math.max(4,w-bw-4));by=Math.min(Math.max(4,by),Math.max(4,h-bh-4));
+        g.save();
+        g.strokeStyle=c.chart;g.lineWidth=1;g.beginPath();g.moveTo(sx,sy);g.lineTo(bx+bw/2,by+bh/2);g.stroke();
+        g.fillStyle=c.panel;g.strokeStyle=c.chart;g.lineWidth=1.2;roundBox(g,bx,by,bw,bh,7);g.fill();g.stroke();
+        g.fillStyle=c.design;g.fillText(lines[0],bx+padX,by+padY+lineH*.5);g.fillText(lines[1],bx+padX,by+padY+lineH*1.5);
+        g.beginPath();g.arc(sx,sy,4,0,Math.PI*2);g.fillStyle=c.chart;g.fill();g.strokeStyle=c.panel;g.lineWidth=2;g.stroke();
+        g.restore();
+      }
+    }
     cv.domain={s0,s1,left,ww};
   }
   function nearest(cv,e,rows){

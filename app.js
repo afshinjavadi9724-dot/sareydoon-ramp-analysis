@@ -11,7 +11,7 @@ const chartSets = {
   'compare-s':[{key:'ga'},{key:'gd',color:'design',dash:true}],
   'compare-w':[{key:'wa'},{key:'wd',color:'design',dash:true}]
 };
-const state = {view:'profile',step:5,sample:true,name:'برداشت نمونه',candidates:[],design:[],designEdgeOptions:[],designHover:-1,axis:null,edges:null,profile:[],width:[],compare:[],summaries:{},active:{profile:-1,width:-1,compare:-1},camera:{profile:Charts.camera(),width:Charts.camera(),design:Charts.camera()}};
+const state = {view:'profile',step:5,sample:true,name:'برداشت نمونه',candidates:[],design:[],designEdgeOptions:[],designHover:-1,axis:null,edges:null,profile:[],width:[],compare:[],summaries:{},tips:{},active:{profile:-1,width:-1,compare:-1},camera:{profile:Charts.camera(),width:Charts.camera(),design:Charts.camera()}};
 const columns = {
   profile:['ایستگاه (m)','X','Y','Z (m)','اختلاف ارتفاع (m)','شیب (%)','شیب 10 متری (%)'],
   width:['ایستگاه (m)','عرض (m)','X چپ','Y چپ','Z چپ','X راست','Y راست','Z راست'],
@@ -138,17 +138,28 @@ function summarizeCompare(){
  const mean=key=>{let sum=0,n=0;for(const q of r)if(F(q[key])){sum+=q[key];n++;}return n?sum/n:null;};
  const count=key=>{let n=0;for(const q of r)if(F(q[key]))n++;return n;};
  const ga=mean('ga'),gd=mean('gd'),wa=mean('wa'),wd=mean('wd');
- const average=ga===null?'—':`${formatNumber(ga,2)}% / ${formatNumber(gd,2)}%`;
- const averageWidth=wa===null?'—':`${formatNumber(wa,2)} / ${formatNumber(wd,2)}`;
- return [metric('dz','بیشترین اختلاف ارتفاع','متر','chart'),metric('dg','بیشترین اختلاف شیب','واحد درصد','chart','blue'),['میانگین شیب اجرا / طرح',average,'',gd===null?'شیب طرح در دسترس نیست':`میانگین در ${formatNumber(r.length)} ایستگاه`,'chart','blue'],['میانگین عرض اجرا / طرح',averageWidth,wa===null?'':'متر',wd===null?'عرض طرح در دسترس نیست':`میانگین در ${formatNumber(count('wa'))} ایستگاه`,'width','blue']];
+ const part=(value,unit,label)=>[formatNumber(value,2),F(value)?unit:'',label];
+ return [metric('dz','بیشترین اختلاف ارتفاع','متر','chart'),metric('dg','بیشترین اختلاف شیب','واحد درصد','chart','blue'),['میانگین شیب اجرا / طرح',[part(ga,'%','شیب اجرا'),part(gd,'%','شیب طرح')],'',gd===null?'شیب طرح در دسترس نیست':`میانگین در ${formatNumber(r.length)} ایستگاه`,'chart','blue'],['میانگین عرض اجرا / طرح',[part(wa,'متر','عرض اجرا'),part(wd,'متر','عرض طرح')],'',wd===null?'عرض طرح در دسترس نیست':`میانگین در ${formatNumber(count('wa'))} ایستگاه`,'width','blue']];
 }
 function summarize(id,items) {
  const box=$(id+'-metrics'),frag=document.createDocumentFragment();
  for(const [label,value,unit,detail,icon,tone] of items){
-  const el=document.createElement('article'),top=document.createElement('div'),name=document.createElement('span'),glyph=document.createElement('span'),val=document.createElement('div'),number=document.createElement('bdi'),suffix=document.createElement('small'),desc=document.createElement('div');
+  const el=document.createElement('article'),top=document.createElement('div'),name=document.createElement('span'),glyph=document.createElement('span'),val=document.createElement('div'),desc=document.createElement('div');
   el.className='metric';top.className='metric-top';glyph.className='mini-icon'+(tone?' '+tone:'');val.className='metric-value';desc.className='metric-detail';
   glyph.innerHTML=`<svg class="icon" aria-hidden="true"><use href="#i-${icon}"/></svg>`;
-  name.textContent=label;number.textContent=value;suffix.textContent=unit;desc.textContent=detail;top.append(name,glyph);val.append(number,suffix);el.append(top,val,desc);frag.append(el);
+  name.textContent=label;desc.textContent=detail;top.append(name,glyph);
+  if(Array.isArray(value)){
+   val.classList.add('split');
+   for(const [partValue,partUnit,partLabel] of value){
+    const part=document.createElement('div'),line=document.createElement('div'),number=document.createElement('bdi'),suffix=document.createElement('small'),sub=document.createElement('span');
+    part.className='metric-part';line.className='metric-part-value';number.textContent=partValue;suffix.textContent=partUnit;sub.textContent=partLabel;
+    line.append(number,suffix);part.append(line,sub);val.append(part);
+   }
+  }else{
+   const number=document.createElement('bdi'),suffix=document.createElement('small');
+   number.textContent=value;suffix.textContent=unit;val.append(number,suffix);
+  }
+  el.append(top,val,desc);frag.append(el);
  }
  box.replaceChildren(frag);
 }
@@ -160,6 +171,7 @@ function updateTable(id){
  box.innerHTML=`<div class="table-wrap" tabindex="0" role="region" aria-label="جدول ${names[id]}"><table><thead><tr>${headings}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 function recalculate(){
+ state.tips={};
  const ai=choice('axis'),a=state.candidates[ai];if(!a)return;
  const C=Survey.line(a.points,$('reverse').checked);state.axis=C;state.limit=setting('limit',10,0);
  const a0=choice('edge-a'),a1=choice('edge-b');state.edges=selectedEdges(C,state.candidates,ai,a0,a1);
@@ -219,7 +231,7 @@ function recomputeComparison(){
 function chartData(key){return key.startsWith('compare-')?state.compare:state[key];}
 function paintChart(key,cv,opt={}){
  const id=key.startsWith('compare-')?'compare':key;
- Charts.plot(cv,chartData(key),chartSets[key],{active:state.active[id],unit:key==='compare-s'?'%':'m',...opt});
+ Charts.plot(cv,chartData(key),chartSets[key],{active:state.active[id],unit:key==='compare-s'?'%':'m',format:formatNumber,tip:opt.light?null:state.tips[key],...opt});
 }
 function paintScene(key,cv,opt={}){
  if(key==='design'){paintDesignScene(cv,opt);return;}
@@ -318,8 +330,10 @@ function hookChart(key,element){
  cv.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')pick(id,indexFor(e));});
  cv.addEventListener('pointerup',e=>{
   if(e.button!==0)return;
-  const i=indexFor(e);if(canPin)pinnedStation[id]=i;
-  pick(id,i);
+  const i=indexFor(e),rect=cv.getBoundingClientRect(),row=state[id][i],point=row&&F(row.s)&&state.axis?Survey.at(state.axis,row.s):null;
+  state.tips={};state.tips[key]={i,fx:rect.width?Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width)):.5,fy:rect.height?Math.max(0,Math.min(1,(e.clientY-rect.top)/rect.height)):.5,ux:point?.x,uy:point?.y};
+  if(canPin)pinnedStation[id]=i;
+  state.active[id]=i;paintActive(id,true);
  });
  cv.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')pick(id,canPin?pinnedStation[id]:-1);});
  if(canPin)cv.addEventListener('keydown',e=>{
@@ -330,7 +344,7 @@ function hookChart(key,element){
    case 'ArrowLeft':next=i<0?last:Math.max(0,i-1);break;
    case 'Home':next=0;break;
    case 'End':next=last;break;
-   case 'Escape':next=-1;break;
+   case 'Escape':next=-1;state.tips[key]=null;break;
    default:return;
   }
   e.preventDefault();pinnedStation[id]=next;pick(id,next);
@@ -416,9 +430,6 @@ function safelyReport(show){try{const html=reportDocument();if(html)show(html);}
 
 $('sample').onclick=useSample;
 for(const [id,isDesign] of [['survey-file',false],['design-file',true]])$(id).onchange=e=>{const file=e.target.files[0];e.target.value='';readFile(file,isDesign);};
-for(const event of ['dragover','dragenter','dragleave','drop'])$('drop').addEventListener(event,e=>{
- e.preventDefault();$('drop').classList.toggle('is-over',event==='dragover'||event==='dragenter');if(event==='drop')readFile(e.dataTransfer.files[0]);
-});
 $('axis').onchange=()=>{autoEdges();recalculate();};
 $('design-axis').onchange=()=>{autoEdges(true);recalculate();};
 for(const id of ['reverse','edge-a','edge-b','design-edges','design-direction','design-mode','limit','width-step','compare-step','tol-z','tol-s','tol-w','design-grade','design-start','design-width'])$(id).addEventListener('change',recalculate);
