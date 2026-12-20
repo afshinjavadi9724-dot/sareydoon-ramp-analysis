@@ -24,7 +24,6 @@ h1,h2,h3,p{margin:0}
 .loader-brand{font-family:'BTitr',Vazirmatn,Tahoma,sans-serif;font-weight:700;font-size:clamp(2rem,4.4vw,3rem);line-height:1.35;color:#fff;letter-spacing:0}
 .loader-state{font-family:'BTitr',Vazirmatn,Tahoma,sans-serif;font-weight:700;font-size:1rem;line-height:1.6;letter-spacing:0;color:#cf8047}
 .loader-prog{position:absolute;left:50%;top:calc(50% + 76px);transform:translateX(-50%);width:min(22rem,72vw);display:flex;flex-direction:column;gap:.75rem}
-.loader-logo{position:absolute;left:50%;top:auto;bottom:10px;transform:translateX(-50%);width:min(180px,46vw);height:auto;opacity:.88}
 .loader-track{height:1px;width:100%;background:rgba(255,255,255,.16)}
 .loader-fill{height:100%;background:linear-gradient(90deg,#97501f,#cf8047);width:0;transition:width .12s ease-out}
 .loader-meta{display:flex;align-items:center;justify-content:space-between;gap:1rem;font-size:.75rem;font-weight:500;letter-spacing:.09em;color:rgba(255,255,255,.42)}
