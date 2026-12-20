@@ -1,0 +1,122 @@
+/* Theme: Sareydoon Ramp
+   Taken from this project's styles.css: :root holds the light values and the
+   dark block holds the dark ones, mapped onto the standard token names.
+
+   Every value below comes from a token already in styles.css. Nothing is
+   invented. The fifth chart slot uses the scene line colours, which are the
+   only remaining accent colours the app defines. */
+
+:root {
+  --radius: 0.875rem;
+
+  --background: #f3f6f6;          /* --bg */
+  --foreground: #172c35;          /* --text */
+
+  --card: #ffffff;                /* --panel */
+  --card-foreground: #172c35;     /* --text */
+  --popover: #ffffff;             /* --panel */
+  --popover-foreground: #172c35;  /* --text */
+
+  --primary: #08775e;             /* --accent */
+  --primary-foreground: #ffffff;
+
+  --secondary: #e5f5ef;           /* --accent-soft */
+  --secondary-foreground: #075e4b;/* --accent-ink */
+
+  --muted: #f4f8f7;               /* --soft */
+  --muted-foreground: #566b75;    /* --muted */
+
+  --accent: #e5f5ef;              /* --accent-soft */
+  --accent-foreground: #075e4b;   /* --accent-ink */
+
+  --destructive: #ad3e2c;         /* --danger */
+  --destructive-foreground: #fff1eb; /* --danger-soft */
+
+  --border: #dce6e6;              /* --line */
+  --input: #dce6e6;               /* --line */
+  --ring: #0b8b6f;                /* --chart */
+
+  --chart-1: #0b8b6f;             /* --chart */
+  --chart-2: #2464a3;             /* --blue */
+  --chart-3: #b9561b;             /* --orange */
+  --chart-4: #ad3e2c;             /* --danger */
+  --chart-5: #20567f;             /* --scene-left */
+
+  --sidebar: #132731;             /* --sidebar */
+  --sidebar-foreground: #f4fafb;  /* --side-text */
+  --sidebar-primary: #75e5bb;     /* --brand-mark */
+  --sidebar-primary-foreground: #10352f;
+  --sidebar-accent: #23473f;      /* active nav item */
+  --sidebar-accent-foreground: #a9f3d7;
+  --sidebar-border: #213944;
+  --sidebar-ring: #73e1bb;
+
+  /* App extras, under the names the app itself uses. */
+  --accent-ink: #075e4b;
+  --accent-soft: #e5f5ef;
+  --line-soft: #e8eeee;
+  --warning: #b9561b;
+  --warning-soft: #fff0e2;
+  --info: #2464a3;
+  --info-soft: #e9f3fe;
+  --scene-left: #20567f;
+  --scene-right: #237644;
+  --scene-pick: #dc3835;
+}
+
+.dark {
+  --radius: 0.875rem;
+
+  --background: #101c23;          /* --bg */
+  --foreground: #e9f3f4;          /* --text */
+
+  --card: #162730;                /* --panel */
+  --card-foreground: #e9f3f4;
+  --popover: #162730;
+  --popover-foreground: #e9f3f4;
+
+  --primary: #73e1bb;             /* --accent */
+  --primary-foreground: #10352f;
+
+  --secondary: #203d38;           /* --accent-soft */
+  --secondary-foreground: #abf3da;/* --accent-ink */
+
+  --muted: #192e37;               /* --soft */
+  --muted-foreground: #a0b6c0;    /* --muted */
+
+  --accent: #203d38;
+  --accent-foreground: #abf3da;
+
+  --destructive: #ffad98;         /* --danger */
+  --destructive-foreground: #412d2c; /* --danger-soft */
+
+  --border: #2d4550;              /* --line */
+  --input: #2d4550;
+  --ring: #69dcb5;                /* --chart */
+
+  --chart-1: #69dcb5;             /* --chart */
+  --chart-2: #91c6fc;             /* --blue */
+  --chart-3: #f4a975;             /* --orange */
+  --chart-4: #ffad98;             /* --danger */
+  --chart-5: #88bfff;             /* --scene-left */
+
+  --sidebar: #0d1b22;
+  --sidebar-foreground: #f4fafb;
+  --sidebar-primary: #75e5bb;
+  --sidebar-primary-foreground: #10352f;
+  --sidebar-accent: #23473f;
+  --sidebar-accent-foreground: #a9f3d7;
+  --sidebar-border: #2a4049;
+  --sidebar-ring: #73e1bb;
+
+  --accent-ink: #abf3da;
+  --accent-soft: #203d38;
+  --line-soft: #273d47;
+  --warning: #f4a975;
+  --warning-soft: #432e26;
+  --info: #91c6fc;
+  --info-soft: #203846;
+  --scene-left: #88bfff;
+  --scene-right: #83dca4;
+  --scene-pick: #ff625c;
+}
